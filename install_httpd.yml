@@ -6,13 +6,16 @@
   - name: update repository index
     dnf:
       update_cache: yes
+    when: ansible_distribution == "CentOS"   
 
   - name: install httpd package
     dnf:
       name: httpd
       state: latest
+    when: ansible_distribution == "CentOS"
 
   - name: add SSL support for httpd
     dnf:
       name: mod_ssl
       state: latest
+    when: ansible_distribution == "CentOS"
