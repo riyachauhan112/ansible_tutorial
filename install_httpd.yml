@@ -1,0 +1,18 @@
+---
+- hosts: all
+  become: true
+  tasks:
+
+  - name: update repository index
+    dnf:
+      update_cache: yes
+
+  - name: install httpd package
+    dnf:
+      name: httpd
+      state: latest
+
+  - name: add SSL support for httpd
+    dnf:
+      name: mod_ssl
+      state: latest
