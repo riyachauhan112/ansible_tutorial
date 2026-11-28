@@ -1,0 +1,36 @@
+---
+- hosts: all
+  become: true
+  pre_tasks:
+
+  - name: install updates
+    tags: always
+    dnf:
+      name: "*"
+      state: latest
+      update_cache: yes
+    when: ansible_distribution == "CentOS"
+
+- hosts: web_server
+  become: true
+  tasks:
+
+  - name: install httpd and SSL support package for CentOS
+    tags: httpd,ssl,centos
+    dnf:
+      name:
+        - httpd
+        - mod_ssl
+      state: latest
+    when: ansible_distribution == "CentOS"
+
+- hosts: db_server
+  become: true
+  tasks:
+
+  - name: install mariadb server package for CentOS
+    tags: centos,db,mariadb
+    dnf:
+      name: mariadb-server
+      state: latest
+    when: ansible_distribution == "CentOS"
