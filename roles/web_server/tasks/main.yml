@@ -1,41 +1,36 @@
-- name: install httpd and SSL support package for CentOS
-  tags: httpd,ssl,centos
-  dnf:
-    name:
-      - httpd
-      - mod_ssl
-    state: latest
-  when: ansible_distribution == "CentOS"
+  - name: install httpd and SSL support package for CentOS
+    tags: httpd,ssl,centos
+    dnf:
+      name:
+        - "{{ apache_package_name }}"
+        - "{{ ssl_package_name }}"
+      state: latest
+    when: ansible_distribution == "CentOS"
 
-- name: change e-mail address for admin
-  tags: change,centos,httpd
-  lineinfile:
-    path: /etc/httpd/conf/httpd.conf
-    regexp: '^ServerAdmin'
-    line: ServerAdmin somebody@somewhere.net
-  when: ansible_distribution == "CentOS"
-  register: httpd
+  - name: change e-mail address for admin
+    tags: httpd,change,centos
+    lineinfile:
+      path: /etc/httpd/conf/httpd.conf
+      regexp: '^ServerAdmin'
+      line: "ServerAdmin {{ admin_email }}"
+    when: ansible_distribution == "CentOS"
+    notify: restart httpd
 
-- name: restart httpd
-  tags: restart,centos,httpd
-  service:
-    name: httpd
-    state: restarted
-  when: httpd.changed
+  - name: copy default html file for site
+    tags: httpd,cp,centos
+    copy:
+      src: default_site.html
+      dest: /var/www/html/index.html
+      owner: root
+      group: root
+      mode: "0644"
+    when: ansible_distribution == "CentOS"
 
-- name: copy default html file for site
-  tags: httpd,cp,centos
-  copy:
-    src: default_site.html
-    dest: /var/www/html/index.html
-    owner: root
-    group: root
-    mode: "0644"
+  - name: start httpd
+    tags: httpd,start,centos
+    service:
+      name: "{{ apache_service }}"
+      state: started
+      enabled: true
+    when: ansible_distribution == "CentOS"
 
-- name: start httpd
-  tags: httpd,start,centos
-  service: 
-    name: httpd
-    state: started
-    enabled: true
-  when: ansible_distribution == "CentOS"

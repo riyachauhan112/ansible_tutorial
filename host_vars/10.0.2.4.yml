@@ -1,0 +1,4 @@
+apache_package_name: httpd
+ssl_package_name: mod_ssl
+apache_service: httpd
+admin_email: somebody@somewhere.com
