@@ -1,0 +1,41 @@
+- name: install httpd and SSL support package for CentOS
+  tags: httpd,ssl,centos
+  dnf:
+    name:
+      - httpd
+      - mod_ssl
+    state: latest
+  when: ansible_distribution == "CentOS"
+
+- name: change e-mail address for admin
+  tags: change,centos,httpd
+  lineinfile:
+    path: /etc/httpd/conf/httpd.conf
+    regexp: '^ServerAdmin'
+    line: ServerAdmin somebody@somewhere.net
+  when: ansible_distribution == "CentOS"
+  register: httpd
+
+- name: restart httpd
+  tags: restart,centos,httpd
+  service:
+    name: httpd
+    state: restarted
+  when: httpd.changed
+
+- name: copy default html file for site
+  tags: httpd,cp,centos
+  copy:
+    src: default_site.html
+    dest: /var/www/html/index.html
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: start httpd
+  tags: httpd,start,centos
+  service: 
+    name: httpd
+    state: started
+    enabled: true
+  when: ansible_distribution == "CentOS"

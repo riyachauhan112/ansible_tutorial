@@ -1,4 +1,5 @@
 ---
+
 - hosts: all
   become: true
   pre_tasks:
@@ -14,87 +15,20 @@
 
 - hosts: all
   become: true
-  tasks:
-
-  - name: add ssh key for simone
-    tags: always
-    authorized_key:
-      user: simone
-      key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDFytIxlwPsKJ6j29ZOjRrc2//S0lnJXPVdxFgDEfrFm ansible
-"
+  roles:
+    - base
 
 - hosts: workstations
   become: true
-  tasks:
-
-  - name: install unzip
-    tags: terraform,unzip
-    package:
-      name: unzip
-
-  - name: install terraform
-    tags: terraform
-    unarchive:
-      src: https://releases.hashicorp.com/terraform/1.17.2/terraform_1.17.2_linux_amd64.zip
-      dest: /usr/local/bin
-      remote_src: yes
-      mode: "0755"
-      owner: root
-      group: root
+  roles:
+    - workstations
 
 - hosts: web_server
   become: true
-  tasks:
-
-  - name: install httpd and SSL support package for CentOS
-    tags: httpd,ssl,centos
-    dnf:
-      name:
-        - httpd
-        - mod_ssl
-      state: latest
-    when: ansible_distribution == "CentOS"
-
-  - name: change e-mail address for admin
-    tags: change,centos,httpd
-    lineinfile:
-      path: /etc/httpd/conf/httpd.conf
-      regexp: '^ServerAdmin'
-      line: ServerAdmin somebody@somewhere.net
-    when: ansible_distribution == "CentOS"
-    register: httpd
-
-  - name: restart httpd
-    tags: restart,centos,httpd
-    service:
-      name: httpd
-      state: restarted
-    when: httpd.changed
-
-  - name: copy default html file for site
-    tags: httpd,cp,centos
-    copy:
-      src: default_site.html
-      dest: /var/www/html/index.html
-      owner: root
-      group: root
-      mode: "0644"
-
-  - name: start httpd
-    tags: httpd,start,centos
-    service: 
-      name: httpd
-      state: started
-      enabled: true
-    when: ansible_distribution == "CentOS"
+  roles:
+    - web_server
 
 - hosts: db_server
   become: true
-  tasks:
-
-  - name: install mariadb server package for CentOS
-    tags: centos,db,mariadb
-    dnf:
-      name: mariadb-server
-      state: latest
-    when: ansible_distribution == "CentOS"
+  roles:
+    - db_server
